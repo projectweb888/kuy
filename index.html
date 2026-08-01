@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แบบทดสอบภาษาไทย</title>
+  <style>
+    body {
+      font-family: "Noto Sans Thai", Arial, sans-serif;
+      margin: 0;
+      background: #f2f5fb;
+      color: #222;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    header {
+      text-align: center;
+      padding: 20px 0;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 2rem;
+    }
+    .category-select {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 25px;
+    }
+    .category-select button {
+      border: none;
+      background: #3f72af;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .category-select button:hover,
+    .category-select button.active {
+      background: #112d4e;
+    }
+    .quiz-box {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+      padding: 24px;
+    }
+    .question-number {
+      margin: 0;
+      font-size: 1rem;
+      color: #627d98;
+    }
+    .question-text {
+      margin: 12px 0 20px;
+      font-size: 1.25rem;
+      line-height: 1.4;
+    }
+    .answers {
+      display: grid;
+      gap: 10px;
+    }
+    .answers button {
+      border: 1px solid #d9e2ef;
+      background: #edf2f6;
+      padding: 14px;
+      border-radius: 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .answers button:hover {
+      background: #dbe6f3;
+    }
+    .answers button.correct {
+      background: #b7e4c7;
+      border-color: #64b17d;
+    }
+    .answers button.incorrect {
+      background: #ffd6d6;
+      border-color: #dd4b4b;
+    }
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .footer button {
+      border: none;
+      background: #3f72af;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .footer span {
+      font-weight: bold;
+    }
+    @media (max-width: 600px) {
+      .footer {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>แบบทดสอบภาษาไทย</h1>
+      <p>เลือกหมวดหมู่และตอบคำถามแต่ละข้อ</p>
+    </header>
+    <div class="category-select" id="categorySelect">
+      <button data-category="mathematics" class="active">คณิตศาสตร์</button>
+      <button data-category="countries">ประเทศ</button>
+      <button data-category="freefire">Free Fire</button>
+      <button data-category="desserts">ขนมหวาน</button>
+    </div>
+    <div class="quiz-box" id="quizBox">
+      <p class="question-number" id="questionNumber">คำถาม 1 จาก 6</p>
+      <h2 class="question-text" id="questionText"></h2>
+      <div class="answers" id="answers"></div>
+      <div class="footer">
+        <span id="scoreText">คะแนน: 0</span>
+        <button id="nextButton">คำถามถัดไป</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const quizzes = {
+      mathematics: [
+        {
+          question: "ถ้า x^2 - 5x + 6 = 0 แล้วค่า x มีค่าเท่าไร?",
+          options: ["1 และ 6", "2 และ 3", "-2 และ -3", "3 และ 5"],
+          answer: "2 และ 3"
+        },
+        {
+          question: "สามเหลี่ยมมีด้านยาว 7, 24 และ 25 จะมีพื้นที่เท่าไร?",
+          options: ["84", "72", "60", "35"],
+          answer: "84"
+        },
+        {
+          question: "ค่า x จากสมการ 3^(2x) = 81 มีค่าเท่าไร?",
+          options: ["x = 2", "x = 3", "x = 4", "x = 1"],
+          answer: "x = 2"
+        },
+        {
+          question: "แก้สมการ 4y - 7 = 13 ค่าของ y คือเท่าไร?",
+          options: ["5", "4", "6", "3"],
+          answer: "5"
+        },
+        {
+          question: "ความชันของเส้นตรง 3x - 2y = 12 เท่ากับเท่าไร?",
+          options: ["3/2", "-3/2", "2/3", "-2/3"],
+          answer: "3/2"
+        },
+        {
+          question: "ค่าเฉลี่ยของจำนวน 5 ตัว เท่ากับ 16 ผลรวมของจำนวนเหล่านั้นคือเท่าไร?",
+          options: ["64", "80", "72", "90"],
+          answer: "80"
+        }
+      ],
+      countries: [
+        {
+          question: "ประเทศใดมีพื้นที่ใหญ่ที่สุดในโลก?",
+          options: ["แคนาดา", "จีน", "สหรัฐอเมริกา", "รัสเซีย"],
+          answer: "รัสเซีย"
+        },
+        {
+          question: "เมืองหลวงของออสเตรเลียคือเมืองใด?",
+          options: ["ซิดนีย์", "เมลเบิร์น", "แคนเบอร์รา", "เพิร์ธ"],
+          answer: "แคนเบอร์รา"
+        },
+        {
+          question: "ทวีปใดมีประเทศมากที่สุด?",
+          options: ["แอฟริกา", "เอเชีย", "ยุโรป", "อเมริกาใต้"],
+          answer: "แอฟริกา"
+        },
+        {
+          question: "ประเทศใดใช้เงินปอนด์เป็นสกุลเงิน?",
+          options: ["เกาหลีใต้", "เม็กซิโก", "แคนาดา", "สวีเดน"],
+          answer: "เม็กซิโก"
+        },
+        {
+          question: "ภูเขา Kilimanjaro ตั้งอยู่ในประเทศใด?",
+          options: ["เคนยา", "แทนซาเนีย", "ยูกันดา", "เอธิโอเปีย"],
+          answer: "แทนซาเนีย"
+        },
+        {
+          question: "ประเทศใดเป็นที่รู้จักจากปราสาท Angkor Wat?",
+          options: ["ไทย", "กัมพูชา", "เวียดนาม", "ลาว"],
+          answer: "กัมพูชา"
+        }
+      ],
+      freefire: [
+        {
+          question: "โหมดใดใน Free Fire ช่วยให้ผู้เล่นฟื้นฟูและเกิดใหม่ได้เร็ว?",
+          options: ["Clash Squad", "Battle Royale", "Rampage", "Team Deathmatch"],
+          answer: "Clash Squad"
+        },
+        {
+          question: "อาวุธชนิดใดใน Free Fire คือสไนเปอร์ไรเฟิลที่ยิงเร็ว?",
+          options: ["AWM", "M82B", "Kar98k", "M14"],
+          answer: "M82B"
+        },
+        {
+          question: "สกิลตัวละครใดเพิ่มความเร็วการเคลื่อนที่หลังใช้ไอเทมสุขภาพ?",
+          options: ["Alok", "Kla", "Jota", "Skyler"],
+          answer: "Jota"
+        },
+        {
+          question: "ยานพาหนะชนิดใดใน Free Fire ได้รับการยกย่องว่าเร็วและคล่องตัว?",
+          options: ["Motorcycle", "ATV", "Jeep", "Sports Car"],
+          answer: "ATV"
+        },
+        {
+          question: "ไอเทมใดใน Free Fire ใช้เพื่อฟื้นฟูเพื่อนร่วมทีมในระหว่างแมตช์?",
+          options: ["Medkit", "Revive Shield", "Revival Umbrella", "Potion"],
+          answer: "Revive Shield"
+        },
+        {
+          question: "โซนใดใน Free Fire จะลดขนาดตามเวลาและบังคับให้ผู้เล่นย้ายไป?",
+          options: ["Safe Zone", "Idle Zone", "Kill Zone", "Combat Zone"],
+          answer: "Safe Zone"
+        }
+      ],
+      desserts: [
+        {
+          question: "ขนมหวานชนิดใดมักทำจากช็อกโกแลตและแป้งคุกกี้?",
+          options: ["เค้ก", "บราวนี่", "พาย", "ทาร์ต"],
+          answer: "บราวนี่"
+        },
+        {
+          question: "ผลไม้ชนิดใดมักใช้ทำไอศกรีมรสหวานและเย็นชื่นใจ?",
+          options: ["แตงโม", "มะม่วง", "กล้วย", "ส้ม"],
+          answer: "แตงโม"
+        },
+        {
+          question: "ขนมหวานชนิดใดมักมีชั้นคุกกี้และครีมวางซ้อนกัน?",
+          options: ["พาย", "ทาร์ต", "บราวนี่", "เค้ก"],
+          answer: "ทาร์ต"
+        },
+        {
+          question: "ของหวานชนิดใดมักทำจากนมและน้ำตาลคาราเมล?",
+          options: ["คัสตาร์ด", "ไอศกรีม", "บัวลอย", "วุ้น"],
+          answer: "คัสตาร์ด"
+        },
+        {
+          question: "ขนมหวานใดมักเป็นชิ้นเล็ก ๆ ที่ห่อด้วยแป้งกรอบและไส้หวาน?",
+          options: ["ซาลาเปา", "โดนัท", "คริสปี้", "เค้ก"],
+          answer: "โดนัท"
+        },
+        {
+          question: "ของหวานใดเป็นผลไม้ที่มักรับประทานกับน้ำเชื่อมและไอศกรีม?",
+          options: ["กล้วย", "ส้ม", "แตงโม", "มะพร้าว"],
+          answer: "มะพร้าว"
+        }
+      ]
+    };
+
+    const categoryButtons = document.querySelectorAll('#categorySelect button');
+    const questionNumber = document.getElementById('questionNumber');
+    const questionText = document.getElementById('questionText');
+    const answers = document.getElementById('answers');
+    const scoreText = document.getElementById('scoreText');
+    const nextButton = document.getElementById('nextButton');
+
+    let currentCategory = 'mathematics';
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
+
+    function loadQuestion() {
+      const quiz = quizzes[currentCategory];
+      const item = quiz[currentIndex];
+      questionNumber.textContent = `คำถาม ${currentIndex + 1} จาก ${quiz.length}`;
+      questionText.textContent = item.question;
+      answers.innerHTML = '';
+      answered = false;
+
+      item.options.forEach(option => {
+        const button = document.createElement('button');
+        button.textContent = option;
+        button.addEventListener('click', () => selectAnswer(button, option, item.answer));
+        answers.appendChild(button);
+      });
+    }
+
+    function selectAnswer(button, selected, correct) {
+      if (answered) return;
+      answered = true;
+      const buttons = answers.querySelectorAll('button');
+
+      buttons.forEach(btn => {
+        btn.disabled = true;
+        if (btn.textContent === correct) {
+          btn.classList.add('correct');
+        }
+        if (btn === button && selected !== correct) {
+          btn.classList.add('incorrect');
+        }
+      });
+
+      if (selected === correct) {
+        score += 1;
+        scoreText.textContent = `คะแนน: ${score}`;
+      }
+    }
+
+    function nextQuestion() {
+      const quiz = quizzes[currentCategory];
+      if (!answered) return;
+      currentIndex += 1;
+      if (currentIndex >= quiz.length) {
+        questionText.textContent = `แบบทดสอบเสร็จสิ้น! คะแนนสุดท้ายของคุณคือ ${score} จาก ${quiz.length}.`;
+        answers.innerHTML = '';
+        questionNumber.textContent = 'แบบทดสอบเสร็จสิ้น';
+        nextButton.textContent = 'เริ่มใหม่';
+        answered = false;
+        return;
+      }
+      loadQuestion();
+    }
+
+    function selectCategory(categoryButton) {
+      categoryButtons.forEach(btn => btn.classList.remove('active'));
+      categoryButton.classList.add('active');
+      currentCategory = categoryButton.dataset.category;
+      currentIndex = 0;
+      score = 0;
+      scoreText.textContent = `คะแนน: ${score}`;
+      nextButton.textContent = 'คำถามถัดไป';
+      loadQuestion();
+    }
+
+    categoryButtons.forEach(button => {
+      button.addEventListener('click', () => selectCategory(button));
+    });
+
+    nextButton.addEventListener('click', nextQuestion);
+    loadQuestion();
+  </script>
+</body>
+</html>
